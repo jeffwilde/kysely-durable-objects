@@ -199,8 +199,8 @@ describe('DurableObjectSqliteDialect in workerd', () => {
 
   describe('overhead', () => {
     it('Kysely insert path completes a large batch within a sane wall time', async () => {
-      // Single-row inserts amplify Kysely's compile + two-extra-SELECTs cost
-      // (changes/last_insert_rowid). workerd's performance.now() has reduced
+      // Single-row inserts amplify Kysely's compile cost plus the follow-up
+      // SELECT for changes() and last_insert_rowid(). workerd's performance.now() has reduced
       // precision (~1ms) so we use absolute wall time on a big batch rather
       // than ratio, which catches catastrophic regressions either way.
       const stub = getStub('overhead-test');
