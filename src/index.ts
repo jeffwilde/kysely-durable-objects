@@ -6,4 +6,4 @@ export {
   generateKyselyDbInterface,
 } from './introspectSchema.js';
 export type { ColumnInfo, TableSchema } from './introspectSchema.js';
-export type { SqlStorage, SqlStorageCursor } from './types.js';
+export type { SqlStorage, SqlStorageCursor, SqlStorageValue } from './types.js';
