@@ -51,10 +51,14 @@ export class DurableObjectSqliteDialect extends SqliteDialect {
               lastInsertRowid: number | bigint;
             } {
               sql.exec(query, ...coerceParams(params));
-              // `exec()` doesn't expose changes/lastInsertRowid; query SQLite for them.
-              const c = sql.exec<{ c: number }>('select changes() as c').one();
-              const i = sql.exec<{ id: number }>('select last_insert_rowid() as id').one();
-              return { changes: c.c, lastInsertRowid: i.id };
+              // exec() does not return changes() or last_insert_rowid(). One
+              // follow-up reads both. rowsWritten is a billing counter, not changes().
+              const row = sql
+                .exec<{ c: number; id: number }>(
+                  'select changes() as c, last_insert_rowid() as id',
+                )
+                .one();
+              return { changes: row.c, lastInsertRowid: row.id };
             },
 
             get(params: ReadonlyArray<unknown>): unknown {

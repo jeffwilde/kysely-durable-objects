@@ -162,7 +162,7 @@ Properties of the Durable Object runtime that consumers need to plan around. The
   ```sql
   SELECT CAST(big_id AS TEXT) AS big_id_str FROM ledger WHERE ...
   ```
-- **`changes()` and `last_insert_rowid()` aren't returned by `exec()`.** The dialect issues two extra `SELECT` calls after each mutation to retrieve them. Safe — storage operations inside a DO are serialized.
+- **`changes()` and `last_insert_rowid()` aren't returned by `exec()`.** The dialect issues one follow-up `SELECT changes() AS c, last_insert_rowid() AS id` after each mutation. Safe — storage operations inside a DO are serialized.
 - **Async workflows can interleave at `await` boundaries.** Per-instance serialization is at the storage-operation level, not at the application code level. For read-modify-write across awaits, wrap with `ctx.blockConcurrencyWhile`.
 
 ## Performance
@@ -174,7 +174,7 @@ Single-row inserts, measured against local `workerd 2026-04-30` on a developer m
 | Raw `ctx.storage.sql.exec()` | ~500K ops/s | ~4ms |
 | Kysely via this dialect | ~44K ops/s | ~45ms |
 
-The ~11× cost on the Kysely path is dominated by Kysely's query compilation plus the two SELECTs the dialect issues after each mutation to retrieve `changes()` and `last_insert_rowid()`. The benchmark is part of the workerd suite and emits numbers via `console.log` on every CI run, so regressions show up in PR logs.
+The ~11× cost on the Kysely path is dominated by Kysely's query compilation plus the follow-up `SELECT` the dialect issues after each mutation to retrieve `changes()` and `last_insert_rowid()`. The benchmark is part of the workerd suite and emits numbers via `console.log` on every CI run, so regressions show up in PR logs.
 
 ## Releases
 
